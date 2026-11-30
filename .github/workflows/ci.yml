@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -20,7 +20,6 @@ jobs:
       - name: Build
         run: dotnet build MyApi.Tests/MyApi.Tests.csproj
 
-      # De endpoint-tests hebben de echte database nodig; die is er niet op GitHub.
       - name: Tests
         run: dotnet test MyApi.Tests/MyApi.Tests.csproj --no-build --filter "FullyQualifiedName!~EndpointTests"
 
@@ -32,3 +31,31 @@ jobs:
         with:
           name: CargoHubAPI
           path: publish
+
+  deploy:
+    name: Deploy to Ubuntu
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh -o StrictHostKeyChecking=yes \
+              -o IdentitiesOnly=yes \
+              "$SSH_USER@$SSH_HOST" \
+              'cd /home/ubuntu-1047990/groep-6-CargoHubAPI && git pull --ff-only origin main && docker compose up -d --build api'
