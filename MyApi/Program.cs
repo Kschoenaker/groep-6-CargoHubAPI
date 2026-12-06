@@ -82,9 +82,9 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Root-account aanmaken als het nog niet bestaat
-using (var scope = app.Services.CreateScope())
+if (!app.Environment.IsEnvironment("Testing"))
 {
+    using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider
         .GetRequiredService<AppDbContext>();
 
