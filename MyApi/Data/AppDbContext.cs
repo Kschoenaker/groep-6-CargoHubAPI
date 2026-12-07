@@ -17,6 +17,8 @@ public class AppDbContext : DbContext
     public DbSet<ItemGroup> itemGroups { get; set; }
     public DbSet<ItemLine> itemLines { get; set; }
 
+    public DbSet<AuditLog> AuditLogs { get; set; }
+
     public DbSet<Client> Clients { get; set; }
     public DbSet<Inventory> Inventories { get; set; }
     public DbSet<ItemGroup> ItemGroups { get; set; }
@@ -84,6 +86,18 @@ public class AppDbContext : DbContext
             entity.Property(itemLine => itemLine.CreatedAt).HasColumnName("created_at");
             entity.Property(itemLine => itemLine.UpdatedAt).HasColumnName("updated_at");
         });
+
+        // modelBuilder.Entity<AuditLog>(entity =>
+        // {
+        //     entity.ToTable("audit_logs");
+        //     entity.HasKey(auditLog => auditLog.Id);
+
+        //     entity.Property(auditLog => auditLog.Id).HasColumnName("id");
+        //     entity.Property(auditLog => auditLog.UserId).HasColumnName("user_id");
+        //     entity.Property(auditLog => auditLog.Action).HasColumnName("action");
+        //     entity.Property(auditLog => auditLog.Timestamp).HasColumnName("timestamp");
+        // });
+
 
         modelBuilder.Entity<Client>().ToTable("clients");
         modelBuilder.Entity<Inventory>().ToTable("inventories");
@@ -155,6 +169,29 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Inventory>()
             .Property(x => x.location_id).HasColumnName("location_id");
+
+        modelBuilder.Entity<AuditLog>(entity =>
+{
+        entity.ToTable("audit_logs");
+
+        entity.HasKey(x => x.Id);
+
+        entity.Property(x => x.Id)
+            .HasColumnName("id");
+
+        entity.Property(x => x.UserId)
+            .HasColumnName("user_id")
+            .IsRequired(false);
+
+        entity.Property(x => x.Endpoint)
+            .HasColumnName("endpoint")
+            .IsRequired();
+
+        entity.Property(x => x.Timestamp)
+            .HasColumnName("timestamp")
+            .IsRequired();
+    });
+        
 
         base.OnModelCreating(modelBuilder);
     }
