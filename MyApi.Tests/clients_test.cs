@@ -3,6 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using MyApi.Controllers;
 using MyApi.Data;
 using MyApi.Models;
+using MyApi.Services;
+using Microsoft.Extensions.Configuration;
+using System.Net;
+using System.Text.Json;
 using Xunit;
 
 namespace MyApi.Tests;
@@ -37,6 +41,64 @@ public class ClientsControllerTests
         };
     }
 
+    private static VaultTransitService CreateVaultService()
+{
+    var configuration = new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["VAULT_TOKEN"] = "test-token"
+        })
+        .Build();
+
+    var httpClient = new HttpClient(new FakeVaultHandler())
+    {
+        BaseAddress = new Uri("http://localhost:8200/")
+    };
+
+    return new VaultTransitService(httpClient, configuration);
+}
+
+private class FakeVaultHandler : HttpMessageHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var body = await request.Content!.ReadAsStringAsync();
+        using var json = JsonDocument.Parse(body);
+
+        string result;
+
+        if (request.RequestUri!.AbsolutePath.Contains("/encrypt/"))
+        {
+            var plaintext = json.RootElement
+                .GetProperty("plaintext").GetString();
+
+            result = "vault:v1:" + plaintext;
+
+            return CreateResponse(new { data = new { ciphertext = result } });
+        }
+
+        var ciphertext = json.RootElement
+            .GetProperty("ciphertext").GetString();
+
+        result = ciphertext!.Replace("vault:v1:", "");
+
+        return CreateResponse(new { data = new { plaintext = result } });
+    }
+
+    private static HttpResponseMessage CreateResponse(object data)
+    {
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(data),
+                System.Text.Encoding.UTF8,
+                "application/json")
+        };
+    }
+}
+
     // Integration test
     [Fact] 
     public async Task GetClients_ReturnsAllClients()
@@ -46,7 +108,7 @@ public class ClientsControllerTests
         context.Clients.Add(CreateClient());
         await context.SaveChangesAsync();
 
-        var controller = new ClientsController(context);
+        var controller = new ClientsController(context, CreateVaultService());
 
         var result = await controller.GetClients();
 
@@ -62,7 +124,7 @@ public class ClientsControllerTests
     {
         using var context = CreateContext();
 
-        var controller = new ClientsController(context);
+        var controller = new ClientsController(context, CreateVaultService());
 
         var result = await controller.GetClients();
 
@@ -76,7 +138,7 @@ public async Task CreateClient_Test()
 
     var client = CreateClient();
 
-    var controller = new ClientsController(context);
+    var controller = new ClientsController(context, CreateVaultService());
 
     var result = await controller.CreateClient(client);
 
@@ -101,7 +163,7 @@ public async Task UpdateClient_ReturnsOk()
     var client = CreateClient();
     client.name = "Updated Client";
 
-    var controller = new ClientsController(context);
+    var controller = new ClientsController(context, CreateVaultService());
 
     var result = await controller.UpdateClient(1, client);
 
@@ -119,7 +181,7 @@ public async Task DeleteClient_ReturnsOk()
     context.Clients.Add(CreateClient());
     await context.SaveChangesAsync();
 
-    var controller = new ClientsController(context);
+    var controller = new ClientsController(context, CreateVaultService());
 
     var result = await controller.DeleteClient(1);
 
