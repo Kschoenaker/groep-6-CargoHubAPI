@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MyApi.Data;
 using MyApi.Middleware;
 using MyApi.Services;
+using MyApi.Services.Common.Pagination;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddScoped<AuditLogFileStore>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<IPaginationService, PaginationService>();
 
 // Database: PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
