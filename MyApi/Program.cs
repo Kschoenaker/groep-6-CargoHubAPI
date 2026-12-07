@@ -59,7 +59,16 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    //beschermt alle endpoints waar je een autorisatie voor nodig hebt
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        //vereist een geldige JWT
+        .RequireAuthenticatedUser()
+        .RequireRole("Root")
+        .Build();
+});
+
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -91,8 +100,12 @@ if (!app.Environment.IsEnvironment("Testing"))
     await RootAccountSeeder.SeedAsync(dbContext);
 }
 
+app.UseStaticFiles();
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(options =>
+{
+    options.InjectJavascript("/swagger-ui/swagger-login.js");
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
