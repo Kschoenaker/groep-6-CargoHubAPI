@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MyApi.Data;
-using Microsoft.EntityFrameworkCore;
+using MyApi.Middleware;
+using MyApi.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(apiConnectionString));
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<AuditLogFileStore>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
 // Database: PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -48,6 +52,7 @@ var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseMiddleware<AuditLogMiddleware>();
 
 app.MapControllers();
 
