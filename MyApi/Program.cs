@@ -46,6 +46,9 @@ builder.Services.AddHttpClient<VaultTransitService>(client =>
 
 builder.Services.AddControllers();
 
+// Achtergrondtaak: elke 15 minuten controleren op vastgelopen statussen
+builder.Services.AddHostedService<StuckStatusChecker>();
+
 // Database: PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
