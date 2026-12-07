@@ -51,6 +51,9 @@ builder.Services.AddScoped<AuditLogFileStore>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IPaginationService, PaginationService>();
 
+// Achtergrondtaak: elke 15 minuten controleren op vastgelopen statussen
+builder.Services.AddHostedService<StuckStatusChecker>();
+
 // Database: PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
