@@ -43,6 +43,10 @@ public class OrdersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateOrder(Order order)
     {
+        // De API bepaalt zelf de tijd, niet degene die de request stuurt
+        order.created_at = DateTime.UtcNow;
+        order.updated_at = DateTime.UtcNow;
+
         await _context.Orders.AddAsync(order);
         await _context.SaveChangesAsync();
 

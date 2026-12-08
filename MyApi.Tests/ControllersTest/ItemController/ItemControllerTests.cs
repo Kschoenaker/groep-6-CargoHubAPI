@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using MyApi.Controllers;
 using MyApi.Data;
+using MyApi.DTOs.Common.Pagination;
 using MyApi.Models;
+using MyApi.Services.Common.Pagination;
 using Xunit;
 
 
@@ -72,13 +74,36 @@ public class ItemControllerTests
         context.item.AddRange(CreateItem(), CreateItem(2));
         await context.SaveChangesAsync();
 
-        var controller = new ItemController(context);
+        var controller = new ItemController(context, new PaginationService());
 
-        var result = await controller.GetItems();
+        var result = await controller.GetItems(new PaginationParams(), CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var items = Assert.IsType<List<Item>>(okResult.Value);
-        Assert.Equal(2, items.Count);
+        var response = Assert.IsType<PaginatedResponse<Item>>(okResult.Value);
+        Assert.Equal(2, response.Items.Count);
+        Assert.Equal(2, response.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetItems_ReturnsRequestedPageAndTotalCount()
+    {
+        using var context = CreateContext();
+        context.item.AddRange(CreateItem(), CreateItem(2), CreateItem(3));
+        await context.SaveChangesAsync();
+
+        var controller = new ItemController(context, new PaginationService());
+
+        var result = await controller.GetItems(
+            new PaginationParams { PageNumber = 2, PageSize = 2 },
+            CancellationToken.None);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<PaginatedResponse<Item>>(okResult.Value);
+        Assert.Equal(new[] { 3 }, response.Items.Select(item => item.Id));
+        Assert.Equal(2, response.PageNumber);
+        Assert.Equal(2, response.PageSize);
+        Assert.Equal(3, response.TotalCount);
+        Assert.Equal(2, response.TotalPages);
     }
 
     // -----------------------------------------------------------------------------------------------------------------------------
@@ -89,7 +114,7 @@ public class ItemControllerTests
         context.item.Add(CreateItem());
         await context.SaveChangesAsync();
 
-        var controller = new ItemController(context);
+        var controller = new ItemController(context, new PaginationService());
 
         var result = await controller.GetItemById(1);
 
@@ -102,7 +127,7 @@ public class ItemControllerTests
     {
         using var context = CreateContext();
         var item = CreateItem();
-        var controller = new ItemController(context);
+        var controller = new ItemController(context, new PaginationService());
 
         var result = await controller.Create(item);
 
@@ -138,7 +163,7 @@ public class ItemControllerTests
             Created_At = DateTime.UtcNow.AddDays(-1),
             Updated_At = DateTime.UtcNow.AddDays(-1)
         };
-        var controller = new ItemController(context);
+        var controller = new ItemController(context, new PaginationService());
 
         var result = await controller.UpdateItem(1, updatedItem);
 
@@ -168,7 +193,7 @@ public class ItemControllerTests
         using var context = CreateContext();
         context.item.Add(CreateItem());
         await context.SaveChangesAsync();
-        var controller = new ItemController(context);
+        var controller = new ItemController(context, new PaginationService());
 
         var result = await controller.DeleteItem(1);
 

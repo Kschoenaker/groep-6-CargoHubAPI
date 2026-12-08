@@ -8,6 +8,9 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:3000
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=cargohub;Username=postgres;Password=${POSTGRES_PASSWORD}"
+
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_DEV_ROOT_TOKEN}
     depends_on:
       db:
         condition: service_healthy
@@ -25,6 +28,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  vault:
+    image: hashicorp/vault:latest
+    container_name: cargohub-vault
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_ROOT_TOKEN:?Set VAULT_DEV_ROOT_TOKEN in .env}
+    command:
+      - server
+      - -dev
+      - -dev-listen-address=0.0.0.0:8200
+    ports:
+      - "127.0.0.1:8200:8200" 
 
 volumes:
   postgres_data:

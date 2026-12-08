@@ -45,6 +45,10 @@ public class ShipmentsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateShipments(Shipments shipment)
     {
+        // De API bepaalt zelf de tijd, niet degene die de request stuurt
+        shipment.created_at = DateTime.UtcNow;
+        shipment.updated_at = DateTime.UtcNow;
+
         _context.Shipments.Add(shipment);
 
         await _context.SaveChangesAsync();
@@ -73,7 +77,7 @@ public class ShipmentsController : ControllerBase
         existingShipment.shipping_method = shipment.shipping_method;
         existingShipment.payment_type = shipment.payment_type;
         existingShipment.created_at = shipment.created_at;
-        existingShipment.updated_at = shipment.updated_at;
+        existingShipment.updated_at = DateTime.UtcNow; // tijd van deze wijziging
 
         await _context.SaveChangesAsync();
 

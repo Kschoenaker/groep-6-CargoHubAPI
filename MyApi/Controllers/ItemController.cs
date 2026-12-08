@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyApi.Data;
+using MyApi.DTOs.Common.Pagination;
 using MyApi.Models;
+using MyApi.Services.Common.Pagination;
 
 namespace MyApi.Controllers;
 
@@ -25,10 +27,12 @@ public class ItemController : ControllerBase
     // DATABASECONTEXT
 
     private readonly AppDbContext _context;
+    private readonly IPaginationService _paginationService;
 
-    public ItemController(AppDbContext context)
+    public ItemController(AppDbContext context, IPaginationService paginationService)
     {
         _context = context;
+        _paginationService = paginationService;
     }
 
     //---------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -37,9 +41,15 @@ public class ItemController : ControllerBase
 
     [HttpGet]
     [Route("api/v2/item")]
-    public async Task<IActionResult> GetItems()
+    [ProducesResponseType(typeof(PaginatedResponse<Item>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetItems(
+        [FromQuery] PaginationParams paginationParams,
+        CancellationToken cancellationToken)
     {
-        var items = await _context.item.ToListAsync();
+        var items = await _paginationService.PaginateAsync(
+            _context.item.AsNoTracking().OrderBy(item => item.Id),
+            paginationParams,
+            cancellationToken);
 
         return Ok(items);
     }
