@@ -22,9 +22,10 @@ if (args.Length == 1 && args[0].Equals("--seed-business-data", StringComparison.
             "De connection string 'DefaultConnection' ontbreekt.");
 
     await BusinessDataSeeder.SeedAsync(connectionString, AppContext.BaseDirectory);
+    await ApiKeyProfileSeeder.SeedAsync(connectionString, AppContext.BaseDirectory);
+
     return;
 }
-
 // connection string ophalen uit appsettings.json
 var apiConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(

@@ -34,6 +34,8 @@ public class AppDbContext : DbContext
     // public DbSet<User> Users { get; set; }
     public DbSet<Warehouse> Warehouses { get; set; }
     public DbSet<Account> Accounts { get; set; }
+    public DbSet<ApiKeyProfile> ApiKeyProfiles { get; set; }
+    public DbSet<ApiKeyPermission> ApiKeyPermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -156,7 +158,63 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Inventory>()
             .Property(x => x.location_id).HasColumnName("location_id");
+                // API-keyprofielen
+        modelBuilder.Entity<ApiKeyProfile>(entity =>
+        {
+            entity.ToTable("api_key_profiles");
 
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.App)
+                .HasColumnName("app")
+                .IsRequired();
+
+            entity.Property(x => x.ApiKeyHash)
+                .HasColumnName("api_key_hash")
+                .IsRequired();
+
+            entity.Property(x => x.IsActive)
+                .HasColumnName("is_active");
+
+            entity.HasIndex(x => x.App)
+                .IsUnique();
+        });
+
+        // Rechten per API-keyprofiel
+        modelBuilder.Entity<ApiKeyPermission>(entity =>
+        {
+            entity.ToTable("api_key_permissions");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.ApiKeyProfileId)
+                .HasColumnName("api_key_profile_id");
+
+            entity.Property(x => x.Endpoint)
+                .HasColumnName("endpoint")
+                .IsRequired();
+
+            entity.Property(x => x.CanGet).HasColumnName("can_get");
+            entity.Property(x => x.CanPost).HasColumnName("can_post");
+            entity.Property(x => x.CanPut).HasColumnName("can_put");
+            entity.Property(x => x.CanDelete).HasColumnName("can_delete");
+
+            entity.HasOne(x => x.ApiKeyProfile)
+                .WithMany(x => x.Permissions)
+                .HasForeignKey(x => x.ApiKeyProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.ApiKeyProfileId, x.Endpoint })
+                .IsUnique();
+        });
+
+        // Koppeling tussen Accounts en API-keyprofielen
+        modelBuilder.Entity<Account>()
+            .HasOne(x => x.ApiKeyProfile)
+            .WithMany()
+            .HasForeignKey(x => x.ApiKeyProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+            
         base.OnModelCreating(modelBuilder);
     }
 }

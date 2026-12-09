@@ -30,6 +30,9 @@ namespace MyApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ApiKeyProfileId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -51,7 +54,80 @@ namespace MyApi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApiKeyProfileId");
+
                     b.ToTable("Accounts");
+                });
+
+            modelBuilder.Entity("MyApi.Models.ApiKeyPermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApiKeyProfileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("api_key_profile_id");
+
+                    b.Property<bool>("CanDelete")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_delete");
+
+                    b.Property<bool>("CanGet")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_get");
+
+                    b.Property<bool>("CanPost")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_post");
+
+                    b.Property<bool>("CanPut")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_put");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("endpoint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApiKeyProfileId", "Endpoint")
+                        .IsUnique();
+
+                    b.ToTable("api_key_permissions", (string)null);
+                });
+
+            modelBuilder.Entity("MyApi.Models.ApiKeyProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApiKeyHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("api_key_hash");
+
+                    b.Property<string>("App")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("app");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("App")
+                        .IsUnique();
+
+                    b.ToTable("api_key_profiles", (string)null);
                 });
 
             modelBuilder.Entity("MyApi.Models.Client", b =>
@@ -650,6 +726,32 @@ namespace MyApi.Migrations
                     b.HasKey("id");
 
                     b.ToTable("warehouses", (string)null);
+                });
+
+            modelBuilder.Entity("MyApi.Models.Account", b =>
+                {
+                    b.HasOne("MyApi.Models.ApiKeyProfile", "ApiKeyProfile")
+                        .WithMany()
+                        .HasForeignKey("ApiKeyProfileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ApiKeyProfile");
+                });
+
+            modelBuilder.Entity("MyApi.Models.ApiKeyPermission", b =>
+                {
+                    b.HasOne("MyApi.Models.ApiKeyProfile", "ApiKeyProfile")
+                        .WithMany("Permissions")
+                        .HasForeignKey("ApiKeyProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApiKeyProfile");
+                });
+
+            modelBuilder.Entity("MyApi.Models.ApiKeyProfile", b =>
+                {
+                    b.Navigation("Permissions");
                 });
 #pragma warning restore 612, 618
         }
