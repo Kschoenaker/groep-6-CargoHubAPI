@@ -8,7 +8,7 @@ using MyApi.Services;
 namespace MyApi.Controllers;
 
 [ApiController]
-[Route("api/v1/clients")]
+[Route("api/v2/clients")]
 public class ClientsController : ControllerBase
 {
     private readonly AppDbContext _context;

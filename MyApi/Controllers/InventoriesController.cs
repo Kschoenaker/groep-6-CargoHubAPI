@@ -7,7 +7,7 @@ using MyApi.Models; // models erbij gehaald
 namespace MyApi.Controllers;
 
 [ApiController]
-[Route("api/v1/inventories")]
+[Route("api/v2/inventories")]
 public class InventoriesController : ControllerBase
 {
     private readonly AppDbContext _context;

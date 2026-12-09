@@ -6,7 +6,7 @@ using MyApi.Models;
 namespace MyApi.Controllers;
 
 [ApiController]
-[Route("api/v1/auditlogs")]
+[Route("api/v2/auditlogs")]
 public class AuditLogController : ControllerBase
 {
     private readonly AppDbContext _context;

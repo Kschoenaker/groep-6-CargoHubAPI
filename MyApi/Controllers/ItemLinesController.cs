@@ -11,7 +11,7 @@ namespace MyApi.Controllers
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // 1. GET - ALLE ARTIKELGROEPEN OPHALEN
 // 2. GET - ARTIKELGROEP OPHALEN OP ID
-// 3. GET - ALLE ITEMS VAN EEN ARTIKELGROEP OPHALEN -  api/v1/item_groups/{id}/items
+// 3. GET - ALLE ITEMS VAN EEN ARTIKELGROEP OPHALEN -  api/v2/item_groups/{id}/items
 // 4. POST - NIEUWE ARTIKELGROEP AANMAKEN
 // 5. PUT - BESTAANDE ARTIKELGROEP AANPASS
 // 6. DELETE - ARTIKELGROEP VERWIJDEREN

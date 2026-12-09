@@ -8,7 +8,7 @@ using MyApi.Models;
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // 1. GET - ALLE ARTIKELTYPEN OPHALEN
 // 2. GET - ARTIKELTYPE OPHALEN OP ID
-// 3. GET - ALLE ITEMS VAN EEN ARTIKELTYPE OPHALEN -  api/v1/item_types/{id}/items
+// 3. GET - ALLE ITEMS VAN EEN ARTIKELTYPE OPHALEN -  api/v2/item_types/{id}/items
 // 4. POST - NIEUW ARTIKELTYPE AANMAKEN
 // 5. PUT - BESTAAND ARTIKELTYPE AANPASSEN
 // 6. DELETE - ARTIKELTYPE VERWIJDEREN

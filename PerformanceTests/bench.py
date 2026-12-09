@@ -71,10 +71,10 @@ ENDPOINTS = [
     "/api/v2/warehouses",
     "/api/v2/transfers",
     "/api/v2/shipments",
-    "/api/v1/suppliers",
-    "/api/v1/inventories",
-    "/api/v1/clients",
-    "/api/v1/orders",
+    "/api/v2/suppliers",
+    "/api/v2/inventories",
+    "/api/v2/clients",
+    "/api/v2/orders",
     "/api/v2/itemtypes",
 ]
 
