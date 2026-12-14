@@ -42,4 +42,38 @@ public class ApiKeyProfilesController : ControllerBase
         return Ok(profiles);
     }
 
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = "Root,Admin")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var profile = await _context.ApiKeyProfiles
+            .Where(p => p.Id == id)
+            .Select(p => new
+            {
+                p.Id,
+                p.App,
+                p.IsActive,
+                Permissions = p.Permissions.Select(permission => new
+                {
+                    permission.Endpoint,
+                    permission.CanGet,
+                    permission.CanPost,
+                    permission.CanPut,
+                    permission.CanDelete
+                })
+            })
+            .FirstOrDefaultAsync();
+
+        if (profile == null)
+        {
+            return NotFound(new
+            {
+                message = "API-keyprofiel niet gevonden."
+            });
+        }
+
+        return Ok(profile);
+    }
+
+    
 }

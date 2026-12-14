@@ -15,27 +15,6 @@ public class ApiKeyProfile
         = new List<ApiKeyPermission>();
 }
 
-// De toegangsrechten per endpoint binnen een profiel
-public class ApiKeyPermission
-{
-    public int Id { get; set; }
-
-    public int ApiKeyProfileId { get; set; }
-
-    public string Endpoint { get; set; } = string.Empty;
-
-    public bool CanGet { get; set; }
-
-    public bool CanPost { get; set; }
-
-    public bool CanPut { get; set; }
-
-    public bool CanDelete { get; set; }
-
-    public ApiKeyProfile? ApiKeyProfile { get; set; }
-}
-
-
 // Request voor het aanmaken van een API-keyprofiel.
 public class CreateApiKeyProfileRequest
 {
