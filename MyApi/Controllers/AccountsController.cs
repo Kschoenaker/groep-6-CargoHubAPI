@@ -177,7 +177,11 @@ public class AccountsController : ControllerBase
                 a.Username,
                 a.Email,
                 a.Role,
-                a.CreatedAt
+                a.CreatedAt,
+                a.ApiKeyProfileId,
+                ApiKeyProfile = a.ApiKeyProfile != null
+                    ? a.ApiKeyProfile.App
+                    : null
             })
             .ToListAsync();
 
@@ -200,6 +204,28 @@ public class AccountsController : ControllerBase
             });
         }
 
+        // Controleer of het API-keyprofiel bestaat en actief is.
+        if (!request.ApiKeyProfileId.HasValue)
+        {
+            return BadRequest(new
+            {
+                message = "Een API-keyprofiel is verplicht voor een User."
+            });
+        }
+
+        var apiKeyProfile = await _context.ApiKeyProfiles
+            .FirstOrDefaultAsync(p =>
+                p.Id == request.ApiKeyProfileId.Value &&
+                p.IsActive);
+
+        if (apiKeyProfile == null)
+        {
+            return BadRequest(new
+            {
+                message = "Het opgegeven API-keyprofiel bestaat niet of is inactief."
+            });
+        }
+
         // Controleer of het e-mailadres al bestaat.
         bool emailExists = await _context.Accounts
             .AnyAsync(a => a.Email == request.Email);
@@ -219,7 +245,8 @@ public class AccountsController : ControllerBase
             Email = request.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = "User",
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            ApiKeyProfileId = apiKeyProfile.Id
         };
 
         _context.Accounts.Add(user);
@@ -229,7 +256,9 @@ public class AccountsController : ControllerBase
         {
             message = "User-account succesvol aangemaakt!",
             username = user.Username,
-            role = user.Role
+            role = user.Role,
+            apiKeyProfileId = user.ApiKeyProfileId,
+            apiKeyProfile = apiKeyProfile.App
         });
     }
 
@@ -270,6 +299,25 @@ public class AccountsController : ControllerBase
             });
         }
 
+        // Controleer een nieuw API-keyprofiel als dit is meegestuurd.
+        if (request.ApiKeyProfileId.HasValue)
+        {
+            var apiKeyProfile = await _context.ApiKeyProfiles
+                .FirstOrDefaultAsync(p =>
+                    p.Id == request.ApiKeyProfileId.Value &&
+                    p.IsActive);
+
+            if (apiKeyProfile == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Het opgegeven API-keyprofiel bestaat niet of is inactief."
+                });
+            }
+
+            user.ApiKeyProfileId = apiKeyProfile.Id;
+        }
+
         user.Username = request.Username;
         user.Email = request.Email;
 
@@ -285,7 +333,12 @@ public class AccountsController : ControllerBase
             message = "User-account succesvol bijgewerkt!",
             username = user.Username,
             email = user.Email,
-            role = user.Role
+            role = user.Role,
+            apiKeyProfileId = user.ApiKeyProfileId,
+            apiKeyProfile = await _context.ApiKeyProfiles
+                .Where(p => p.Id == user.ApiKeyProfileId)
+                .Select(p => p.App)
+                .FirstOrDefaultAsync()
         });
     }
 

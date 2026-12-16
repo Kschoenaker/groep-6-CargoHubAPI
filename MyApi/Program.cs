@@ -62,11 +62,8 @@ builder.Services
 
 builder.Services.AddAuthorization(options =>
 {
-    //beschermt alle endpoints waar je een autorisatie voor nodig hebt
     options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-        //vereist een geldige JWT
         .RequireAuthenticatedUser()
-        .RequireRole("Root")
         .Build();
 });
 
@@ -109,6 +106,9 @@ app.UseSwaggerUI(options =>
 });
 
 app.UseAuthentication();
+
+app.UseMiddleware<MyApi.Middleware.ApiPermissionMiddleware>();
+
 app.UseAuthorization();
 
 app.MapControllers();
